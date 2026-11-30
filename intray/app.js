@@ -50,7 +50,7 @@ function renderGauge(flash) {
   const v = liveVals();
   $gauge.innerHTML = `<div class="g-in">${KPIS.map((k) => {
     const d = lastVals && flash ? v[k.k] - lastVals[k.k] : 0;
-    return `<div class="g" title="${esc(k.name)}"><span class="gl">${esc(k.short)}${d > 0 ? ' <b class="up">▲</b>' : d < 0 ? ' <b class="dn">▼</b>' : ""}</span><span class="gb"><i style="width:${v[k.k]}%" class="${v[k.k] < 35 ? "low" : ""}"></i></span></div>`;
+    return `<div class="g ${d > 0 ? "fu" : d < 0 ? "fd" : ""}" title="${esc(k.name)}"><span class="gl">${esc(k.short)}${d > 0 ? ' <b class="up">▲</b>' : d < 0 ? ' <b class="dn">▼</b>' : ""}</span><span class="gb"><i style="width:${v[k.k]}%" class="${v[k.k] < 35 ? "low" : ""}"></i></span></div>`;
   }).join("")}</div>`;
   lastVals = v;
 }
@@ -65,6 +65,8 @@ function vStart() {
   return `<div class="stack">
     <div class="hero stack-s"><p class="eyebrow">LUCETE · 원장 In-Tray</p><h1>원장실의 1년</h1>
       <p class="lead">3월부터 다음 해 2월까지, 원장실 책상과 메신저에 올라오는 안건 19개를 처리합니다. 약 30분이 걸리고, 중간에 나가도 이 기기에서 이어서 할 수 있습니다.</p></div>
+    <div class="greet"><div><img class="ph" src="director.jpg" alt="이선희 총괄이사" width="120" height="120"><p class="who"><b>이선희</b>루체테어학원 총괄이사</p></div>
+      <div class="say"><p>원장님, 안녕하세요.</p><p>루체테어학원 총괄이사 이선희입니다. 바쁘신 중에 이 시간을 내 주셔서 고맙습니다. 저는 원장님의 성공을 진심으로 바랍니다.</p><p>학원을 오래 하다 보면 익숙함에 기대어 매너리즘에 빠지기 쉽고, 경험이 아직 많지 않으면 무엇부터 해야 할지 막막할 때가 있습니다. 누구에게나 오는 순간입니다.</p><p>오늘은 원장실의 1년을 30분으로 압축해, 평소의 운영을 하나하나 다시 짚어 보려 합니다. 정답도 점수도 없습니다. 새로운 마음으로 체크해 보시고, 필요한 것은 본사에 편하게 말씀해 주세요.</p><p>우리 학원이 지역 1타 학원이 될 때까지, 본사가 곁에서 함께 실행하겠습니다.</p><p class="sign">이선희 드림</p></div></div>
     ${has ? `<div class="sheet stack-s"><p><b>하던 기록이 있습니다.</b> ${esc(i.campus || "")} · ${ACTS[S.act - 1].name}</p><div class="actions"><button class="btn primary" data-act="resume">이어서 하기</button><button class="btn" data-act="reset">처음부터</button></div></div>` : ""}
     <form class="sheet stack" id="startForm">
       <h3>시작 전에 캠퍼스를 알려 주세요</h3>
@@ -108,7 +110,7 @@ function vAct() {
     ${back.length ? `<div class="sheet returns stack-s"><h3>지난 결정이 돌아왔습니다</h3>${back.map((e) => `<div class="ret"><p>${esc(e.msg)}</p><p class="why">이 선택 때문 · ${esc(e.why)} ${fxTags(e.fx)}</p></div>`).join("")}</div>` : ""}
     <div class="slots"><span>직접 챙길 수 있는 일</span>${Array.from({ length: A.slots }, (_, i) => `<i class="${i < A.slots - left ? "used" : ""}"></i>`).join("")}<b>${left}칸 남음</b></div>
     <div class="inbox">${list.map((it) => { const c = S.chosen[it.id]; const o = c !== undefined ? it.opts[c] : null;
-      return `<button class="mail ${o ? "done" : ""}" data-open="${it.id}"><span class="mfrom">${esc(it.from)}<em>${monthLabel(it.month)}</em></span><span class="mt">${esc(it.title)}</span>${o ? `<span class="mstate k-${o.kind}">${o.kind === "do" ? "직접 챙김" : o.kind === "dlg" ? "맡김·절충" : "미룸·안 함"}</span>` : `<span class="mstate new">새 안건</span>`}</button>`; }).join("")}</div>
+      return `<button class="mail ${o ? "done" : ""}" style="--i:${list.indexOf(it)}" data-open="${it.id}"><span class="mfrom">${esc(it.from)}<em>${monthLabel(it.month)}</em></span><span class="mt">${esc(it.title)}</span>${o ? `<span class="mstate k-${o.kind}">${o.kind === "do" ? "직접 챙김" : o.kind === "dlg" ? "맡김·절충" : "미룸·안 함"}</span>` : `<span class="mstate new">새 안건</span>`}</button>`; }).join("")}</div>
     ${done ? `<button class="btn red block" data-act="endAct">${esc(A.name)} 마무리하기</button>` : `<p class="muted center">안건을 모두 처리하면 이 계절을 마무리할 수 있습니다.</p>`}
   </div>`;
 }
@@ -187,8 +189,12 @@ function chartSVG(k, showUsual) {
   return `<svg viewBox="0 0 ${W} ${H}" class="chart" role="img" aria-label="${esc(KN[k].name)} 1년 흐름">
     ${grid}<text x="${L - 6}" y="${y(hi - (hi - lo) * 0.08)}" class="ax" text-anchor="end">높음</text><text x="${L - 6}" y="${y(lo + (hi - lo) * 0.08)}" class="ax" text-anchor="end">낮음</text>
     ${POINTS.map((p, i) => `<text x="${x(i)}" y="${H - 10}" class="ax" text-anchor="middle">${p}</text>`).join("")}
-    ${showUsual ? `<path d="${path(us)}" class="ln us"/>${us.map((p, i) => `<circle cx="${x(i)}" cy="${y(p[k])}" r="3.5" class="dt us"/>`).join("")}` : ""}
-    <path d="${path(me)}" class="ln me"/>${me.map((p, i) => `<circle cx="${x(i)}" cy="${y(p[k])}" r="4" class="dt me"/>`).join("")}
+    <defs><linearGradient id="meFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--navy)" stop-opacity=".18"/><stop offset="1" stop-color="var(--navy)" stop-opacity="0"/></linearGradient>
+      <mask id="usMask"><path d="${path(us)}" pathLength="1" class="mk"/></mask></defs>
+    <path d="${path(me)} L${x(me.length - 1)},${H - B} L${x(0)},${H - B} Z" fill="url(#meFill)" class="mearea"/>
+    ${showUsual ? `<path d="${path(me)} ${us.slice().reverse().map((p, j) => `L${x(us.length - 1 - j).toFixed(1)},${y(p[k]).toFixed(1)}`).join(" ")} Z" class="gaparea"/>
+      <path d="${path(us)}" class="ln us" mask="url(#usMask)"/>${us.map((p, i) => `<circle cx="${x(i)}" cy="${y(p[k])}" r="3.5" class="dt us" style="--d:${0.4 + i * 0.6}s"/>`).join("")}` : ""}
+    <path d="${path(me)}" class="ln me" pathLength="1"/>${me.map((p, i) => `<circle cx="${x(i)}" cy="${y(p[k])}" r="4.5" class="dt me" style="--d:${0.2 + i * 0.25}s"/>`).join("")}
   </svg>`;
 }
 function vResult() {
@@ -204,7 +210,7 @@ function vResult() {
     <div class="act-head stack-s"><p class="eyebrow">한 해가 끝났습니다</p><h2>${esc(S.info.campus)}캠퍼스의 1년</h2><p class="lead">점수가 아니라 흐름입니다. 다섯 지표를 하나씩 눌러 보세요.</p></div>
     <div class="sheet stack">
       <div class="tabs">${KPIS.map((x) => `<button class="pill ${k === x.k ? "on" : ""}" data-tab="${x.k}">${esc(x.name)}</button>`).join("")}</div>
-      ${chartSVG(k, S.revealed)}
+      <div class="chartbox">${chartSVG(k, S.revealed)}</div>
       <div class="legend"><span><i class="me"></i>이번 선택의 1년</span>${S.revealed ? `<span><i class="us"></i>평소대로 했을 때의 1년</span>` : ""}</div>
       ${S.revealed ? `<div class="reveal stack-s">${worst.g < 0 ? `<p class="big">평소의 선택이 가장 크게 청구한 비용은 <b>${esc(KN[worst.k].name)}</b>입니다.</p>
           <p>${culprits.length ? culprits.map((c) => `<span class="tag dn">${c.it.id}번 ${esc(c.it.title.length > 22 ? c.it.title.slice(0, 22) + "…" : c.it.title)}</span>`).join(" ") : ""}</p>
@@ -256,15 +262,25 @@ async function submit() {
 }
 
 /* ───── 렌더·이벤트 ───── */
-function render(flash) {
+function render(flash, anim) {
   const m = { start: vStart, brief: vBrief, act: vAct, item: vItem, actEnd: vActEnd, result: vResult, done: vResult };
   $app.innerHTML = (m[S.step] || vStart)();
   $stage.textContent = S.step === "start" ? "원장 In-Tray" : S.step === "brief" ? "브리핑" : ["result", "done"].includes(S.step) ? "한 해의 결과" : ACTS[S.act - 1].name;
   const prog = S.step === "result" ? 100 : (Object.keys(S.chosen).length / ITEMS.length) * 100;
   document.getElementById("bar").style.width = prog + "%";
   renderGauge(flash);
+  $app.classList.remove("anim"); if (anim && !RM) { void $app.offsetWidth; $app.classList.add("anim"); }
 }
-function go(step, flash) { S.step = step; save(); render(flash); window.scrollTo(0, 0); }
+const RM = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+function season(a, then) {
+  const A = ACTS[a - 1]; const el = document.createElement("div"); el.className = `season s${a}`;
+  el.innerHTML = `<div class="season-in"><p class="eyebrow">${esc(A.months)}</p><h2>${esc(A.name)}</h2><p>${esc(A.intro)}</p><span class="skip">눌러서 넘기기</span></div>`;
+  document.body.appendChild(el); then();
+  if (RM) { el.remove(); return; }
+  const close = () => { el.classList.add("out"); setTimeout(() => el.remove(), 600); };
+  const t = setTimeout(close, 2600); el.addEventListener("click", () => { clearTimeout(t); close(); });
+}
+function go(step, flash) { S.step = step; save(); render(flash, true); window.scrollTo(0, 0); }
 
 $app.addEventListener("submit", (e) => {
   e.preventDefault(); const g = (id) => document.getElementById(id).value.trim();
@@ -297,22 +313,22 @@ $app.addEventListener("click", (e) => {
     if (n === "usual" && byId[S.cur].opts[S.pick.usual].kind !== "skip") delete S.pick.reason;
     save(); render(); return;
   }
-  const tab = e.target.closest("[data-tab]"); if (tab) { S.kpiTab = tab.dataset.tab; save(); render(); return; }
+  const tab = e.target.closest("[data-tab]"); if (tab) { S.kpiTab = tab.dataset.tab; save(); render(); $app.classList.add("retab"); return; }
   const a = e.target.closest("[data-act]")?.dataset.act; if (!a) return;
   if (a === "resume") render();
   else if (a === "reset") { if (S.step === "start" || confirmReset()) { S = fresh(); save(); lastVals = null; render(); } }
-  else if (a === "begin") { S.act = 1; lastVals = null; go("act"); }
+  else if (a === "begin") { S.act = 1; lastVals = null; season(1, () => go("act")); }
   else if (a === "inbox") go("act");
   else if (a === "confirm") {
     const it = byId[S.cur], P = S.pick;
     S.usual[it.id] = P.usual; S.chosen[it.id] = P.this;
     if (P.reason) S.reasons[it.id] = P.reason; else delete S.reasons[it.id];
     if (P.pred) S.preds[it.id] = P.pred;
-    save(); render(true);
+    save(); render(true); const f = $app.querySelector(".fb"); if (f) { f.classList.add("pop"); f.scrollIntoView({ behavior: RM ? "auto" : "smooth", block: "nearest" }); }
   }
   else if (a === "endAct") go("actEnd", true);
-  else if (a === "nextAct") { if (S.act < 4) { S.act++; go("act", true); } else go("result", true); }
-  else if (a === "reveal") { S.revealed = true; save(); render(); }
+  else if (a === "nextAct") { if (S.act < 4) { S.act++; season(S.act, () => go("act", true)); } else go("result", true); }
+  else if (a === "reveal") { S.revealed = true; save(); render(false, false); $app.classList.add("revealing"); const c = $app.querySelector(".chartbox"); if (c) c.scrollIntoView({ behavior: RM ? "auto" : "smooth", block: "center" }); }
   else if (a === "submit") submit();
 });
 let resetArmed = false;
