@@ -42,7 +42,7 @@ function rank(list) { const m = Math.max(1, ...list.map((x) => x.n)); return lis
 function vDash() {
   const D = data();
   const sup = {}; D.forEach((r) => (r.support || []).forEach((s) => (sup[s.id] = (sup[s.id] || 0) + 1)));
-  const supL = Object.keys(sup).map((id) => ({ n: sup[id], label: `${esc(byId[id].support.name)} ${byId[id].support.gap ? `<small>본사 준비 필요</small>` : ""}` })).sort((a, b) => b.n - a.n).slice(0, 10);
+  const supL = Object.keys(sup).map((id) => ({ n: sup[id], label: !byId[id] ? esc(D.flatMap((r) => r.support || []).find((s) => s.id === id)?.name || id) : `${esc(byId[id].support.name)} ${byId[id].support.gap ? `<small>본사 준비 필요</small>` : ""}` })).sort((a, b) => b.n - a.n).slice(0, 10);
   const rc = {}; D.forEach((r) => Object.values(r.reasons || {}).forEach((k) => (rc[k] = (rc[k] || 0) + 1)));
   const rcL = REASONS.map((x) => ({ n: rc[x.k] || 0, label: `${esc(x.name)} <span class="muted">→ ${esc(x.need)}</span>` }));
   const skip = {}; D.forEach((r) => ITEMS.forEach((it) => { if (usualKind(r, it.id) === "skip") skip[it.id] = (skip[it.id] || 0) + 1; }));
@@ -82,7 +82,7 @@ function detail(r, k = "e") {
     <div class="sheet stack-s"><div class="tabs">${KPIS.map((x) => `<button class="pill ${k === x.k ? "on" : ""}" data-dk="${x.k}">${esc(x.name)}</button>`).join("")}</div>${chart(r, k)}
       <div class="legend"><span><i class="me"></i>이번 선택의 1년</span><span><i class="us"></i>평소대로 했을 때의 1년</span></div></div>
     <div class="sheet stack-s"><p class="eyebrow">운영 습관</p><h3>${esc(r.habit || "")}</h3></div>
-    <div class="sheet stack-s"><h3>요청한 지원</h3><div class="rows">${(r.support || []).map((s) => `<p><b>${esc(s.name)}</b><br><span class="muted">${esc(byId[s.id].support.res)}</span>${s.gap ? `<br><small style="color:var(--mid)">본사 준비 필요 · ${esc(s.gap)}</small>` : ""}</p>`).join("")}${r.extra ? `<p>기타: ${esc(r.extra)}</p>` : ""}</div></div>
+    <div class="sheet stack-s"><h3>요청한 지원</h3><div class="rows">${(r.support || []).map((s) => `<p><b>${esc(s.name)}</b><br><span class="muted">${esc(byId[s.id] ? byId[s.id].support.res : "행정 체크에서 비어 있던 항목")}</span>${s.gap ? `<br><small style="color:var(--mid)">본사 준비 필요 · ${esc(s.gap)}</small>` : ""}</p>`).join("")}${r.extra ? `<p>기타: ${esc(r.extra)}</p>` : ""}</div></div>
     <div class="sheet stack-s"><h3>평소에 미루는 일과 이유</h3><div class="rows">${skipped.map((it) => `<p>${it.id}번 ${esc(it.title)}<br><span class="muted">이유: ${esc((RN[(r.reasons || {})[it.id]] || {}).name || "-")} · 이번 결정: ${chosenKind(r, it.id) === "do" ? "직접 챙김" : chosenKind(r, it.id) === "dlg" ? "맡김·절충" : "미룸"}</span></p>`).join("") || `<p class="muted">평소에 미룬다고 고른 안건이 없습니다.</p>`}</div></div>
     <div class="sheet stack-s"><h3>돌아보기</h3><div class="rows">${REFLECT.map((q, i) => `<p><span class="muted">${esc(q)}</span><br>${esc((r.reflections || [])[i] || "-")}</p>`).join("")}</div></div>
   </div>`;

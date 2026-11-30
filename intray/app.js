@@ -11,7 +11,7 @@ const RN = Object.fromEntries(REASONS.map((r) => [r.k, r]));
 const MONTHS = [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 1, 2];
 const POINTS = ["3월", "5월 말", "8월 말", "11월 말", "2월 말"];
 
-const fresh = () => ({ v: 1, step: "start", info: {}, act: 1, usual: {}, chosen: {}, reasons: {}, preds: {}, cur: null, pick: {}, revealed: false, kpiTab: "e", support: null, extra: "", reflect: ["", "", ""], submitted: false, startedAt: new Date().toISOString() });
+const fresh = () => ({ v: 1, step: "start", info: {}, act: 1, usual: {}, chosen: {}, reasons: {}, preds: {}, cur: null, pick: {}, revealed: false, kpiTab: "e", admin: {}, support: null, extra: "", reflect: ["", "", ""], submitted: false, startedAt: new Date().toISOString() });
 let S = fresh();
 try { const x = JSON.parse(localStorage.getItem(KEY) || "null"); if (x && x.v === 1) S = Object.assign(fresh(), x); } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
@@ -85,6 +85,7 @@ function vStart() {
 }
 function vBrief() {
   return `<div class="stack">
+    <button class="link" data-act="toStart">← 처음 화면</button>
     <div class="letter stack">
       <p class="eyebrow">브리핑</p>
       <h2>루체테어학원 ${esc(S.info.campus)}캠퍼스</h2>
@@ -102,7 +103,7 @@ function vBrief() {
   </div>`;
 }
 function vAct() {
-  const A = ACTS[S.act - 1]; const list = ITEMS.filter((it) => it.act === S.act);
+  const A = ACTS[S.act - 1]; const list = ITEMS.filter((it) => it.act === S.act).sort((x, y) => x.month - y.month || x.id - y.id);
   const back = simulate(S.chosen, S.act, false).events.filter((e) => e.act === S.act);
   const done = list.every((it) => S.chosen[it.id] !== undefined); const left = slotsLeft(S.act);
   return `<div class="stack">
@@ -138,14 +139,18 @@ function vItem() {
 function vFeedback(it) {
   const o = it.opts[S.chosen[it.id]];
   return `<div class="fb stack-s"><p class="eyebrow">결정 결과</p><p>${esc(o.fb)}</p><p class="why">${fxTags(o.now) || '<span class="tag">당장은 변화 없음</span>'}</p>${o.later ? `<p class="muted">이 결정은 몇 달 뒤에 다시 돌아올 수 있습니다.</p>` : ""}
-    <button class="btn primary block" data-act="inbox">안건함으로</button></div>`;
+    <div class="actions"><button class="btn primary" data-act="inbox">안건함으로</button><button class="btn" data-act="redo">다시 고르기</button></div>
+    <p class="muted">이 계절을 마무리하기 전까지는 다시 고를 수 있습니다.</p></div>`;
 }
 function vActEnd() {
   const A = ACTS[S.act - 1]; const r = simulate(S.chosen, S.act, false); const a = r.pts[S.act - 1], b = r.pts[S.act];
   const pause = S.act === 2;
   return `<div class="stack">
+    <button class="link" data-act="inbox">← ${esc(A.name)} 안건함으로 돌아가기</button>
     <div class="act-head stack-s"><p class="eyebrow">${esc(A.months)} 마무리</p><h2>${esc(A.name)}이 지나갔습니다</h2></div>
     <div class="sheet stack-s"><h3>이번 계절의 변화</h3>${KPIS.map((k) => { const d = b[k.k] - a[k.k]; return `<div class="chg"><span>${esc(k.name)}</span><b class="${d > 0 ? "up" : d < 0 ? "dn" : ""}">${d > 0 ? "▲ 올랐습니다" : d < 0 ? "▼ 내려갔습니다" : "그대로입니다"}</b></div>`; }).join("")}</div>
+    ${S.act === 1 ? `<div class="sheet stack-s"><h3>이번 학기 행정 체크</h3><p class="muted">이미 해 두신 것에 체크만 해 주세요. 체크하지 않은 항목은 결과의 본사 지원 목록에 함께 올라갑니다.</p>
+      ${ADMIN_CHECK.map((x) => `<label class="sup ${S.admin[x.k] ? "on" : ""}"><input type="checkbox" data-adm="${x.k}" ${S.admin[x.k] ? "checked" : ""}><span><b>${esc(x.name)}</b><small>원장 업무 진단 ${esc(x.task)}</small></span></label>`).join("")}</div>` : ""}
     ${pause ? `<div class="sheet note stack-s"><h3>워크숍에서는 여기서 잠시 멈춥니다</h3><p>피드백 세션에서 1·2막의 결정을 함께 돌아본 뒤 이어서 하세요. 이 기기에 기록이 저장되어 있어, 창을 닫아도 이어서 할 수 있습니다.</p></div>` : ""}
     <button class="btn red block" data-act="nextAct">${S.act < 4 ? `${esc(ACTS[S.act].name)}으로` : "한 해를 마무리하고 결과 보기"}</button>
   </div>`;
@@ -180,6 +185,7 @@ function supportList() {
   }).filter((x) => x.s > 0).sort((a, b) => b.s - a.s || a.it.id - b.it.id);
   return scored.slice(0, 5).map((x) => x.it.id);
 }
+const adminGaps = () => (Object.keys(S.admin).length || S.act > 1 || S.step === "result" ? ADMIN_CHECK.filter((x) => !S.admin[x.k]) : []);
 function chartSVG(k, showUsual) {
   const W = 640, H = 230, L = 34, R = 18, T = 16, B = 34;
   const me = simulate(S.chosen).pts, us = simulate(S.usual).pts;
@@ -230,6 +236,7 @@ function vResult() {
       ${[...new Set([...cand, ...S.support])].map((id) => { const it = byId[id]; const on = S.support.includes(id);
         return `<label class="sup ${on ? "on" : ""}"><input type="checkbox" data-sup="${id}" ${on ? "checked" : ""}><span><b>${esc(it.support.name)}</b><small>${esc(it.support.res)}</small>${it.support.gap ? `<small class="gap">본사 준비 중 · ${esc(it.support.gap)}</small>` : ""}</span></label>`; }).join("")}
       <details><summary>다른 안건의 지원 더 보기</summary>${ITEMS.filter((it) => !cand.includes(it.id) && !S.support.includes(it.id)).map((it) => `<label class="sup"><input type="checkbox" data-sup="${it.id}"><span><b>${esc(it.support.name)}</b><small>${it.id}번 · ${esc(it.support.res)}</small></span></label>`).join("")}</details>
+      ${adminGaps().length ? `<div class="stack-s"><p class="flabel">행정 체크에서 비어 있던 항목 (함께 요청됩니다)</p>${adminGaps().map((x) => `<p class="tag dn">${esc(x.name)}</p>`).join(" ")}</div>` : ""}
       <div class="field"><label for="extra">그 밖에 필요한 지원</label><textarea id="extra" rows="2">${esc(S.extra)}</textarea></div></div>
     <div class="sheet stack-s"><h3>돌아보기</h3><p class="muted">본사 담당자와 방문 컨설팅 때 함께 이야기합니다.</p>
       ${REFLECT.map((q, i) => `<div class="field"><label for="rf${i}">${esc(q)}</label><textarea id="rf${i}" data-rf="${i}" rows="2">${esc(S.reflect[i])}</textarea></div>`).join("")}</div>
@@ -249,7 +256,7 @@ async function submit() {
     students: Number(S.info.students) || null, teachers: Number(S.info.teachers) || null, region: S.info.region, version: C.version,
     usual: S.usual, chosen: S.chosen, reasons: S.reasons, predictions: S.preds,
     curves: { me: me.pts, usual: us.pts }, habit: H.name,
-    support: S.support.map((id) => ({ id, name: byId[id].support.name, gap: byId[id].support.gap || null })), extra: S.extra, reflections: S.reflect,
+    support: [...S.support.map((id) => ({ id, name: byId[id].support.name, gap: byId[id].support.gap || null })), ...adminGaps().map((x) => ({ id: "admin-" + x.k, name: "행정 체크: " + x.name, gap: null }))], extra: S.extra, reflections: S.reflect,
   };
   try {
     const r = await fetch(`${C.url}/rest/v1/${C.table}`, { method: "POST", headers: { apikey: C.key, "Content-Type": "application/json", Prefer: "return=minimal" }, body: JSON.stringify(body) });
@@ -295,6 +302,7 @@ $app.addEventListener("input", (e) => {
   if (["campus", "director", "students", "teachers"].includes(e.target.id)) { S.info[e.target.id] = e.target.value; save(); }
 });
 $app.addEventListener("change", (e) => {
+  const ak = e.target.dataset.adm; if (ak) { if (e.target.checked) S.admin[ak] = true; else delete S.admin[ak]; save(); e.target.closest(".sup").classList.toggle("on", e.target.checked); return; }
   const id = e.target.dataset.sup; if (!id) return; const n = +id;
   if (e.target.checked) { if (S.support.length >= 5) { e.target.checked = false; alertInline("지원은 다섯 개까지 고를 수 있습니다."); return; } S.support.push(n); }
   else S.support = S.support.filter((x) => x !== n);
@@ -319,6 +327,11 @@ $app.addEventListener("click", (e) => {
   else if (a === "reset") { if (S.step === "start" || confirmReset()) { S = fresh(); save(); lastVals = null; render(); } }
   else if (a === "begin") { S.act = 1; lastVals = null; season(1, () => go("act")); }
   else if (a === "inbox") go("act");
+  else if (a === "toStart") go("start");
+  else if (a === "redo") {
+    const id = S.cur; S.pick = { usual: S.usual[id], this: S.chosen[id], reason: S.reasons[id], pred: S.preds[id] };
+    delete S.chosen[id]; delete S.usual[id]; delete S.reasons[id]; delete S.preds[id]; save(); render(true);
+  }
   else if (a === "confirm") {
     const it = byId[S.cur], P = S.pick;
     S.usual[it.id] = P.usual; S.chosen[it.id] = P.this;
