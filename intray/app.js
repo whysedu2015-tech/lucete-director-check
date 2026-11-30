@@ -139,10 +139,18 @@ function vItem() {
     ${confirmed ? vFeedback(it) : `<button class="btn red block" data-act="confirm" ${ready ? "" : "disabled"}>이렇게 결정합니다</button>`}
   </div>`;
 }
+/* 같은 계절에서 아직 처리하지 않은 다음 안건 (안건함 순서 기준, 끝까지 가면 앞에서부터) */
+function nextOpen(it) {
+  const list = ITEMS.filter((x) => x.act === it.act).sort((x, y) => x.month - y.month || x.id - y.id);
+  const i = list.indexOf(it); const order = [...list.slice(i + 1), ...list.slice(0, i)];
+  return order.find((x) => S.chosen[x.id] === undefined) || null;
+}
+function openItem(id) { S.cur = id; S.pick = S.chosen[id] !== undefined ? { usual: S.usual[id], this: S.chosen[id], reason: S.reasons[id], pred: S.preds[id] } : {}; go("item"); }
 function vFeedback(it) {
   const o = it.opts[S.chosen[it.id]];
   return `<div class="fb stack-s"><p class="eyebrow">결정 결과</p><p>${esc(o.fb)}</p><p class="why">${fxTags(o.now) || '<span class="tag">당장은 변화 없음</span>'}</p>${o.later ? `<p class="muted">이 결정은 몇 달 뒤에 다시 돌아올 수 있습니다.</p>` : ""}
-    <div class="actions"><button class="btn primary" data-act="inbox">안건함으로</button><button class="btn" data-act="redo">다시 고르기</button></div>
+    ${nextOpen(it) ? `<button class="btn red block" data-act="next">다음 안건 열기 · ${esc(nextOpen(it).title.length > 14 ? nextOpen(it).title.slice(0, 14) + "…" : nextOpen(it).title)}</button>` : `<button class="btn red block" data-act="endAct">이 계절 안건을 모두 처리했습니다 · 마무리하기</button>`}
+    <div class="actions"><button class="btn" data-act="inbox">안건함으로</button><button class="btn" data-act="redo">다시 고르기</button></div>
     <p class="muted">이 계절을 마무리하기 전까지는 다시 고를 수 있습니다.</p></div>`;
 }
 function vActEnd() {
@@ -317,7 +325,7 @@ $app.addEventListener("click", (e) => {
   const set = e.target.closest("[data-set]");
   if (set) { S.info[set.dataset.set] = set.dataset.v; save(); render(); return; }
   const op = e.target.closest("[data-open]");
-  if (op) { S.cur = +op.dataset.open; const id = S.cur; S.pick = S.chosen[id] !== undefined ? { usual: S.usual[id], this: S.chosen[id], reason: S.reasons[id], pred: S.preds[id] } : {}; go("item"); return; }
+  if (op) { openItem(+op.dataset.open); return; }
   const pk = e.target.closest("[data-pick]");
   if (pk && !pk.disabled) {
     const n = pk.dataset.pick;
@@ -332,6 +340,7 @@ $app.addEventListener("click", (e) => {
   else if (a === "begin") { S.act = 1; lastVals = null; season(1, () => go("act")); }
   else if (a === "inbox") go("act");
   else if (a === "toStart") go("start");
+  else if (a === "next") { const n = nextOpen(byId[S.cur]); if (n) openItem(n.id); else go("act"); }
   else if (a === "redo") {
     const id = S.cur; S.pick = { usual: S.usual[id], this: S.chosen[id], reason: S.reasons[id], pred: S.preds[id] };
     delete S.chosen[id]; delete S.usual[id]; delete S.reasons[id]; delete S.preds[id]; save(); render(true);
