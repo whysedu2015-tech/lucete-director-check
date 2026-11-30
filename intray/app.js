@@ -14,6 +14,9 @@ const POINTS = ["3월", "5월 말", "8월 말", "11월 말", "2월 말"];
 const fresh = () => ({ v: 1, step: "start", info: {}, act: 1, usual: {}, chosen: {}, reasons: {}, preds: {}, cur: null, pick: {}, revealed: false, kpiTab: "e", admin: {}, support: null, extra: "", reflect: ["", "", ""], submitted: false, startedAt: new Date().toISOString() });
 let S = fresh();
 try { const x = JSON.parse(localStorage.getItem(KEY) || "null"); if (x && x.v === 1) S = Object.assign(fresh(), x); } catch (e) {}
+/* 다시 열면 항상 첫 화면부터: 마지막 화면은 기억만 해 둔다 */
+let resumeStep = S.step; S.step = "start";
+const hasRecord = () => resumeStep !== "start" || Object.keys(S.chosen).length > 0;
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 
 /* ───── 시뮬레이션 ───── */
@@ -60,14 +63,14 @@ const monthLabel = (m) => `${m}월`;
 
 /* ───── 화면 ───── */
 function vStart() {
-  const i = S.info; const has = S.step !== "start" || Object.keys(S.chosen).length;
+  const i = S.info; const has = hasRecord(); const finished = ["result", "done"].includes(resumeStep);
   const seg = (name, list, cur) => `<div class="seg">${list.map((x) => `<button type="button" class="pill ${cur === x.k ? "on" : ""}" data-set="${name}" data-v="${esc(x.k)}">${esc(x.name)}${x.hint ? `<small>${esc(x.hint)}</small>` : ""}</button>`).join("")}</div>`;
   return `<div class="stack">
     <div class="hero stack-s"><p class="eyebrow">LUCETE · 원장 In-Tray</p><h1>원장실의 1년</h1>
       <p class="lead">3월부터 다음 해 2월까지, 원장실 책상과 메신저에 올라오는 안건 19개를 처리합니다. 약 30분이 걸리고, 중간에 나가도 이 기기에서 이어서 할 수 있습니다.</p></div>
     <div class="greet"><div><img class="ph" src="director.jpg" alt="이선희 총괄이사" width="120" height="120"><p class="who"><b>이선희</b>루체테어학원 총괄이사</p></div>
       <div class="say"><p>원장님, 안녕하세요.</p><p>루체테어학원 총괄이사 이선희입니다. 바쁘신 중에 이 시간을 내 주셔서 고맙습니다. 저는 원장님의 성공을 진심으로 바랍니다.</p><p>학원을 오래 하다 보면 익숙함에 기대어 매너리즘에 빠지기 쉽고, 경험이 아직 많지 않으면 무엇부터 해야 할지 막막할 때가 있습니다. 누구에게나 오는 순간입니다.</p><p>오늘은 원장실의 1년을 30분으로 압축해, 평소의 운영을 하나하나 다시 짚어 보려 합니다. 정답도 점수도 없습니다. 새로운 마음으로 체크해 보시고, 필요한 것은 본사에 편하게 말씀해 주세요.</p><p>우리 학원이 지역 1타 학원이 될 때까지, 본사가 곁에서 함께 실행하겠습니다.</p><p class="sign">이선희 드림</p></div></div>
-    ${has ? `<div class="sheet stack-s"><p><b>하던 기록이 있습니다.</b> ${esc(i.campus || "")} · ${ACTS[S.act - 1].name}</p><div class="actions"><button class="btn primary" data-act="resume">이어서 하기</button><button class="btn" data-act="reset">처음부터</button></div></div>` : ""}
+    ${has ? `<div class="sheet stack-s"><p><b>${finished ? "지난 결과가 있습니다." : "하던 기록이 있습니다."}</b> ${esc(i.campus || "")} · ${finished ? "한 해의 결과" : ACTS[S.act - 1].name}</p><div class="actions"><button class="btn primary" data-act="resume">${finished ? "지난 결과 다시 보기" : "이어서 하기"}</button><button class="btn" data-act="reset">처음부터 새로 하기</button></div></div>` : ""}
     <form class="sheet stack" id="startForm">
       <h3>시작 전에 캠퍼스를 알려 주세요</h3>
       <div class="two"><div class="field"><label for="campus">캠퍼스 이름</label><input type="text" id="campus" value="${esc(i.campus)}" placeholder="예: 하남감일" required></div>
@@ -241,6 +244,7 @@ function vResult() {
     <div class="sheet stack-s"><h3>돌아보기</h3><p class="muted">본사 담당자와 방문 컨설팅 때 함께 이야기합니다.</p>
       ${REFLECT.map((q, i) => `<div class="field"><label for="rf${i}">${esc(q)}</label><textarea id="rf${i}" data-rf="${i}" rows="2">${esc(S.reflect[i])}</textarea></div>`).join("")}</div>
     ${S.submitted ? `<div class="sheet note"><p><b>본사에 제출했습니다.</b> 본사 담당자가 다음 방문 때 이 화면을 함께 봅니다.</p></div>` : `<p class="flag" id="subErr" hidden></p><button class="btn red block" data-act="submit">본사에 제출하기</button>`}
+    <div class="sheet stack-s"><p class="muted">다른 선택으로 다시 해 보고 싶으시면 처음부터 새로 할 수 있습니다. 본사에 제출한 결과는 지워지지 않고, 이 기기에 남은 기록만 지워집니다.</p><button class="btn block" data-act="reset">처음부터 새로 하기</button></div>
     ` : ""}
   </div>`;
 }
@@ -287,7 +291,7 @@ function season(a, then) {
   const close = () => { el.classList.add("out"); setTimeout(() => el.remove(), 600); };
   const t = setTimeout(close, 2600); el.addEventListener("click", () => { clearTimeout(t); close(); });
 }
-function go(step, flash) { S.step = step; save(); render(flash, true); window.scrollTo(0, 0); }
+function go(step, flash) { S.step = step; if (step !== "start") resumeStep = "start"; save(); render(flash, true); window.scrollTo(0, 0); }
 
 $app.addEventListener("submit", (e) => {
   e.preventDefault(); const g = (id) => document.getElementById(id).value.trim();
@@ -323,8 +327,8 @@ $app.addEventListener("click", (e) => {
   }
   const tab = e.target.closest("[data-tab]"); if (tab) { S.kpiTab = tab.dataset.tab; save(); render(); $app.classList.add("retab"); return; }
   const a = e.target.closest("[data-act]")?.dataset.act; if (!a) return;
-  if (a === "resume") render();
-  else if (a === "reset") { if (S.step === "start" || confirmReset()) { S = fresh(); save(); lastVals = null; render(); } }
+  if (a === "resume") { S.step = resumeStep === "start" ? "act" : resumeStep; resumeStep = "start"; go(S.step); }
+  else if (a === "reset") { if (!hasRecord() && S.step === "start" || confirmReset()) { S = fresh(); resumeStep = "start"; resetArmed = false; save(); lastVals = null; go("start"); } }
   else if (a === "begin") { S.act = 1; lastVals = null; season(1, () => go("act")); }
   else if (a === "inbox") go("act");
   else if (a === "toStart") go("start");
