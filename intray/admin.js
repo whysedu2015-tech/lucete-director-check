@@ -114,3 +114,8 @@ $app.addEventListener("click", (e) => {
   else if (a === "logout") { token = null; try { sessionStorage.removeItem("lucete-intray-hq"); } catch (er) {} boot(); }
 });
 boot();
+
+/* 맨 위로 버튼 */
+(() => { const b = document.createElement("button"); b.className = "totop"; b.type = "button"; b.setAttribute("aria-label", "맨 위로"); b.innerHTML = "▲<br>맨 위"; document.body.appendChild(b);
+  const t = () => b.classList.toggle("show", window.scrollY > 500); window.addEventListener("scroll", t, { passive: true }); t();
+  b.addEventListener("click", () => window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })); })();

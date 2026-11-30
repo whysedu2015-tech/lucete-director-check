@@ -351,3 +351,8 @@ $app.addEventListener("click", (e) => {
 let resetArmed = false;
 function confirmReset() { if (resetArmed) return true; resetArmed = true; const b = $app.querySelector('[data-act="reset"]'); if (b) b.textContent = "한 번 더 누르면 기록이 지워집니다"; return false; }
 render();
+
+/* 맨 위로 버튼 */
+(() => { const b = document.createElement("button"); b.className = "totop"; b.type = "button"; b.setAttribute("aria-label", "맨 위로"); b.innerHTML = "▲<br>맨 위"; document.body.appendChild(b);
+  const t = () => b.classList.toggle("show", window.scrollY > 500); window.addEventListener("scroll", t, { passive: true }); t();
+  b.addEventListener("click", () => window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })); })();
