@@ -67,7 +67,7 @@ function vStart() {
   const seg = (name, list, cur) => `<div class="seg">${list.map((x) => `<button type="button" class="pill ${cur === x.k ? "on" : ""}" data-set="${name}" data-v="${esc(x.k)}">${esc(x.name)}${x.hint ? `<small>${esc(x.hint)}</small>` : ""}</button>`).join("")}</div>`;
   return `<div class="stack">
     <div class="hero stack-s"><p class="eyebrow">LUCETE · 원장 In-Tray</p><h1>원장실의 1년</h1>
-      <p class="lead">3월부터 다음 해 2월까지, 원장실 책상과 메신저에 올라오는 안건 19개를 처리합니다. 약 30분이 걸리고, 중간에 나가도 이 기기에서 이어서 할 수 있습니다.</p></div>
+      <p class="lead">3월부터 다음 해 2월까지, 원장실 책상과 메신저에 올라오는 안건 ${ITEMS.length}개를 처리합니다. 약 30분이 걸리고, 중간에 나가도 이 기기에서 이어서 할 수 있습니다.</p></div>
     <div class="greet"><div><img class="ph" src="director.jpg" alt="이선희 총괄이사" width="120" height="120"><p class="who"><b>이선희</b>루체테어학원 총괄이사</p></div>
       <div class="say"><p>원장님, 안녕하세요.</p><p>루체테어학원 총괄이사 이선희입니다. 바쁘신 중에 이 시간을 내 주셔서 고맙습니다. 저는 원장님의 성공을 진심으로 바랍니다.</p><p>학원을 오래 하다 보면 익숙함에 기대어 매너리즘에 빠지기 쉽고, 경험이 아직 많지 않으면 무엇부터 해야 할지 막막할 때가 있습니다. 누구에게나 오는 순간입니다.</p><p>오늘은 원장실의 1년을 30분으로 압축해, 평소의 운영을 하나하나 다시 짚어 보려 합니다. 정답도 점수도 없습니다. 새로운 마음으로 체크해 보시고, 필요한 것은 본사에 편하게 말씀해 주세요.</p><p>우리 학원이 지역 1타 학원이 될 때까지, 본사가 곁에서 함께 실행하겠습니다.</p><p class="sign">이선희 드림</p></div></div>
     ${has ? `<div class="sheet stack-s"><p><b>${finished ? "지난 결과가 있습니다." : "하던 기록이 있습니다."}</b> ${esc(i.campus || "")} · ${finished ? "한 해의 결과" : ACTS[S.act - 1].name}</p><div class="actions"><button class="btn primary" data-act="resume">${finished ? "지난 결과 다시 보기" : "이어서 하기"}</button><button class="btn" data-act="reset">처음부터 새로 하기</button></div></div>` : ""}
@@ -98,7 +98,7 @@ function vBrief() {
       <p>안건마다 두 번 묻습니다. 먼저 <b>"평소의 나라면?"</b>을 고르고, 그다음 <b>"이번에는?"</b>을 정하세요. 정답은 없습니다. 이 기록은 점수가 아니라, 본사 담당자가 캠퍼스를 찾아갈 때 무엇을 함께 준비할지 정하는 자료가 됩니다.</p>
     </div>
     <div class="sheet stack-s"><h3>진행 방법</h3>
-      <div class="steps"><div><b>1</b><span>계절마다 안건 4~5개가 도착합니다. 막마다 직접 챙길 수 있는 일은 2~3개뿐입니다.</span></div>
+      <div class="steps"><div><b>1</b><span>계절마다 안건 6~9개가 도착합니다. 그중 직접 챙길 수 있는 일은 3~5개뿐입니다.</span></div>
       <div><b>2</b><span>위쪽 계기판 다섯 개가 캠퍼스 상황입니다. 결정할 때마다 ▲▼로 움직입니다.</span></div>
       <div><b>3</b><span>어떤 결정은 몇 달 뒤에 결과로 돌아옵니다.</span></div>
       <div><b>4</b><span>한 해가 끝나면 1년의 흐름과 놓친 업무, 필요한 지원을 함께 봅니다.</span></div></div></div>
@@ -173,9 +173,9 @@ function habit() {
   const rc = {}; Object.values(S.reasons).forEach((k) => (rc[k] = (rc[k] || 0) + 1));
   const topR = Object.keys(rc).sort((a, b) => rc[b] - rc[a])[0];
   let name, desc;
-  if (kinds.skip >= 6) { name = "급한 일 먼저 운영"; desc = "눈앞의 급한 일을 먼저 처리하고, 시기가 정해진 일은 뒤로 미루는 습관이 보입니다. 미룬 일은 몇 달 뒤 한꺼번에 돌아옵니다."; }
-  else if (kinds.do >= 10) { name = "직접 챙기는 운영"; desc = "많은 일을 원장이 직접 챙깁니다. 캠퍼스는 안정적이지만, 원장의 시간이 모자라 다른 일이 밀리기 쉽습니다. 맡길 수 있는 구조가 필요합니다."; }
-  else if (kinds.dlg >= 8) { name = "맡기는 운영"; desc = "교사에게 맡기는 습관이 자리 잡혀 있습니다. 맡긴 일을 확인하는 점검 루틴이 함께 있을 때 힘을 발휘합니다."; }
+  if (kinds.skip >= 10) { name = "급한 일 먼저 운영"; desc = "눈앞의 급한 일을 먼저 처리하고, 시기가 정해진 일은 뒤로 미루는 습관이 보입니다. 미룬 일은 몇 달 뒤 한꺼번에 돌아옵니다."; }
+  else if (kinds.do >= 16) { name = "직접 챙기는 운영"; desc = "많은 일을 원장이 직접 챙깁니다. 캠퍼스는 안정적이지만, 원장의 시간이 모자라 다른 일이 밀리기 쉽습니다. 맡길 수 있는 구조가 필요합니다."; }
+  else if (kinds.dlg >= 13) { name = "맡기는 운영"; desc = "교사에게 맡기는 습관이 자리 잡혀 있습니다. 맡긴 일을 확인하는 점검 루틴이 함께 있을 때 힘을 발휘합니다."; }
   else { name = "고르게 나누는 운영"; desc = "직접 챙길 일과 맡길 일을 고르게 나눕니다. 어떤 영역에서 미루는지 놓친 업무 달력으로 살펴보세요."; }
   return { name, desc, kinds, rc, topR };
 }
@@ -237,8 +237,8 @@ function vResult() {
       ${H.topR ? `<p>미루는 이유로 가장 많이 고른 것은 <b>"${esc(RN[H.topR].name)}"</b>입니다. 필요한 것은 <b>${esc(RN[H.topR].need)}</b>에 가깝습니다.</p>` : ""}</div>
     <div class="sheet stack-s"><h3>본사에 요청할 지원 (3~5개)</h3><p class="muted">평소에 미루던 일을 중심으로 골랐습니다. 빼거나 더할 수 있습니다.</p>
       ${[...new Set([...cand, ...S.support])].map((id) => { const it = byId[id]; const on = S.support.includes(id);
-        return `<label class="sup ${on ? "on" : ""}"><input type="checkbox" data-sup="${id}" ${on ? "checked" : ""}><span><b>${esc(it.support.name)}</b><small>${esc(it.support.res)}</small>${it.support.gap ? `<small class="gap">본사 준비 중 · ${esc(it.support.gap)}</small>` : ""}</span></label>`; }).join("")}
-      <details><summary>다른 안건의 지원 더 보기</summary>${ITEMS.filter((it) => !cand.includes(it.id) && !S.support.includes(it.id)).map((it) => `<label class="sup"><input type="checkbox" data-sup="${it.id}"><span><b>${esc(it.support.name)}</b><small>${it.id}번 · ${esc(it.support.res)}</small></span></label>`).join("")}</details>
+        return `<label class="sup ${on ? "on" : ""}"><input type="checkbox" data-sup="${id}" ${on ? "checked" : ""}><span><b>${esc(it.support.name)}</b><small class="todo">이번 주 할 일 · ${esc(it.support.todo)}</small><small>${esc(it.support.res)}</small>${it.support.gap ? `<small class="gap">본사 준비 중 · ${esc(it.support.gap)}</small>` : ""}</span></label>`; }).join("")}
+      <details><summary>다른 안건의 지원 더 보기</summary>${ITEMS.filter((it) => !cand.includes(it.id) && !S.support.includes(it.id)).map((it) => `<label class="sup"><input type="checkbox" data-sup="${it.id}"><span><b>${esc(it.support.name)}</b><small class="todo">이번 주 할 일 · ${esc(it.support.todo)}</small><small>${it.id}번 · ${esc(it.support.res)}</small></span></label>`).join("")}</details>
       ${adminGaps().length ? `<div class="stack-s"><p class="flabel">행정 체크에서 비어 있던 항목 (함께 요청됩니다)</p>${adminGaps().map((x) => `<p class="tag dn">${esc(x.name)}</p>`).join(" ")}</div>` : ""}
       <div class="field"><label for="extra">그 밖에 필요한 지원</label><textarea id="extra" rows="2">${esc(S.extra)}</textarea></div></div>
     <div class="sheet stack-s"><h3>돌아보기</h3><p class="muted">본사 담당자와 방문 컨설팅 때 함께 이야기합니다.</p>
@@ -260,7 +260,7 @@ async function submit() {
     students: Number(S.info.students) || null, teachers: Number(S.info.teachers) || null, region: S.info.region, version: C.version,
     usual: S.usual, chosen: S.chosen, reasons: S.reasons, predictions: S.preds,
     curves: { me: me.pts, usual: us.pts }, habit: H.name,
-    support: [...S.support.map((id) => ({ id, name: byId[id].support.name, gap: byId[id].support.gap || null })), ...adminGaps().map((x) => ({ id: "admin-" + x.k, name: "행정 체크: " + x.name, gap: null }))], extra: S.extra, reflections: S.reflect,
+    support: [...S.support.map((id) => ({ id, name: byId[id].support.name, todo: byId[id].support.todo, gap: byId[id].support.gap || null })), ...adminGaps().map((x) => ({ id: "admin-" + x.k, name: "행정 체크: " + x.name, gap: null }))], extra: S.extra, reflections: S.reflect,
   };
   try {
     const r = await fetch(`${C.url}/rest/v1/${C.table}`, { method: "POST", headers: { apikey: C.key, "Content-Type": "application/json", Prefer: "return=minimal" }, body: JSON.stringify(body) });

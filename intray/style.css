@@ -211,7 +211,7 @@ section.stack-s { animation: rise .55s var(--ease) both; }
 .sup { display: flex; gap: 10px; align-items: flex-start; border: 1px solid var(--line); border-radius: 12px; padding: 11px 13px; cursor: pointer; transition: all .25s; }
 .sup.on { border-color: var(--navy); background: var(--gold-soft); }
 .sup input { margin-top: 4px; accent-color: var(--navy); width: 18px; height: 18px; flex: none; }
-.sup span { display: grid; gap: 2px; } .sup small { font-size: 12px; color: var(--ink-3); } .sup small.gap { color: var(--mid); font-weight: 600; }
+.sup span { display: grid; gap: 2px; } .sup small { font-size: 12px; color: var(--ink-3); } .sup small.gap { color: var(--mid); font-weight: 600; } .sup small.todo { color: var(--navy); font-weight: 600; font-size: 12.5px; }
 details summary { cursor: pointer; font-size: 14px; color: var(--ink-2); padding: 6px 0; }
 details[open] { display: grid; gap: 8px; }
 @media (max-width: 520px) {
