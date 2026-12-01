@@ -78,7 +78,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, summary:focus
 /* 입력 */
 .field { display: grid; gap: 6px; }
 .field label, .flabel { font-size: 13px; color: var(--ink-2); }
-input[type=text], input[type=number], textarea { width: 100%; border: 1px solid var(--line); border-radius: 10px; padding: 11px 13px; background: var(--paper); resize: vertical; transition: border-color .2s, box-shadow .2s; }
+input[type=text], input[type=number], input[type=password], textarea { width: 100%; border: 1px solid var(--line); border-radius: 10px; padding: 11px 13px; background: var(--paper); resize: vertical; transition: border-color .2s, box-shadow .2s; }
 input:focus, textarea:focus { border-color: var(--gold); box-shadow: 0 0 0 3px var(--gold-soft); outline: none; }
 .seg { display: flex; flex-wrap: wrap; gap: 7px; }
 .pill { border: 1px solid var(--line); background: var(--paper); border-radius: 999px; padding: 8px 15px; font-size: 14px; cursor: pointer; text-align: left; transition: all .25s var(--ease); }
