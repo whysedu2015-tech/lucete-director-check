@@ -34,7 +34,7 @@ const chosenKind = (r, id) => { const it = byId[id]; const i = (r.chosen || {})[
 
 function vLogin(err) {
   return `<div class="sheet stack" style="max-width:420px;margin:40px auto"><div class="stack-s"><p class="eyebrow">본사 전용</p><h2>원장 In-Tray 결과</h2></div>
-    <form id="lf" class="stack"><div class="field"><label for="pw">비밀번호</label><input type="text" id="pw" autocomplete="current-password" style="-webkit-text-security:disc"></div>
+    <form id="lf" class="stack"><div class="field"><label for="pw">비밀번호</label><input type="email" name="username" autocomplete="username" value="${esc(C.hqEmail)}" hidden><input type="password" id="pw" name="password" autocomplete="current-password"></div>
     ${err ? `<p class="flag">${esc(err)}</p>` : ""}<button class="btn primary block" type="submit">들어가기</button></form>
     <p class="muted">원장 업무 진단 앱과 같은 본사 계정 비밀번호입니다.</p></div>`;
 }
