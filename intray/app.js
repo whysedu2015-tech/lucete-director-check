@@ -149,8 +149,8 @@ function openItem(id) { S.cur = id; S.pick = S.chosen[id] !== undefined ? { usua
 function vFeedback(it) {
   const o = it.opts[S.chosen[it.id]];
   return `<div class="fb stack-s"><p class="eyebrow">결정 결과</p><p>${esc(o.fb)}</p><p class="why">${fxTags(o.now) || '<span class="tag">당장은 변화 없음</span>'}</p>${o.later ? `<p class="muted">이 결정은 몇 달 뒤에 다시 돌아올 수 있습니다.</p>` : ""}
-    ${nextOpen(it) ? `<button class="btn red block" data-act="next">다음 안건 열기 · ${esc(nextOpen(it).title.length > 14 ? nextOpen(it).title.slice(0, 14) + "…" : nextOpen(it).title)}</button>` : `<button class="btn red block" data-act="endAct">이 계절 안건을 모두 처리했습니다 · 마무리하기</button>`}
-    <div class="actions"><button class="btn" data-act="inbox">안건함으로</button><button class="btn" data-act="redo">다시 고르기</button></div>
+    <button class="btn block" data-act="redo">다시 고르기</button>
+    <div class="actions navrow"><button class="btn" data-act="inbox">← 안건함으로</button>${nextOpen(it) ? `<button class="btn gold-next" data-act="next"><span>다음 안건 →</span><small>${esc(nextOpen(it).title.length > 11 ? nextOpen(it).title.slice(0, 11) + "…" : nextOpen(it).title)}</small></button>` : `<button class="btn gold-next" data-act="endAct"><span>마무리하기 →</span><small>이 계절 안건을 모두 처리했습니다</small></button>`}</div>
     <p class="muted">이 계절을 마무리하기 전까지는 다시 고를 수 있습니다.</p></div>`;
 }
 function vActEnd() {
@@ -350,7 +350,7 @@ $app.addEventListener("click", (e) => {
     S.usual[it.id] = P.usual; S.chosen[it.id] = P.this;
     if (P.reason) S.reasons[it.id] = P.reason; else delete S.reasons[it.id];
     if (P.pred) S.preds[it.id] = P.pred;
-    save(); render(true); const f = $app.querySelector(".fb"); if (f) { f.classList.add("pop"); f.scrollIntoView({ behavior: RM ? "auto" : "smooth", block: "nearest" }); }
+    save(); render(true); const f = $app.querySelector(".fb"); if (f) { f.classList.add("pop"); const nb = f.querySelector(".gold-next") || f; nb.scrollIntoView({ behavior: RM ? "auto" : "smooth", block: "center" }); }
   }
   else if (a === "endAct") go("actEnd", true);
   else if (a === "nextAct") { if (S.act < 4) { S.act++; season(S.act, () => go("act", true)); } else go("result", true); }

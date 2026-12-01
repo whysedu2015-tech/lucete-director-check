@@ -230,3 +230,11 @@ details[open] { display: grid; gap: 8px; }
 .totop.show { opacity: .92; transform: none; pointer-events: auto; }
 .totop:hover { opacity: 1; }
 @media print { .totop { display: none; } }
+/* 결정 결과: 다음 안건 버튼 */
+.navrow { align-items: stretch; }
+.gold-next { background: linear-gradient(135deg, #C7A46B, var(--gold)); color: #fff; border-color: transparent; display: grid; gap: 2px; place-content: center; text-align: center; box-shadow: 0 6px 18px rgba(176,141,87,.35); animation: nextGlow 1.6s .5s ease-in-out 2; }
+.gold-next span { font-size: 16px; font-weight: 700; }
+.gold-next small { font-size: 11.5px; font-weight: 500; opacity: .92; }
+.gold-next:hover { transform: translateY(-1px); box-shadow: 0 10px 24px rgba(176,141,87,.45); }
+@keyframes nextGlow { 0%, 100% { box-shadow: 0 6px 18px rgba(176,141,87,.35); } 50% { box-shadow: 0 0 0 6px rgba(176,141,87,.22), 0 10px 26px rgba(176,141,87,.5); } }
+@media (prefers-reduced-motion: reduce) { .gold-next { animation: none; } }
