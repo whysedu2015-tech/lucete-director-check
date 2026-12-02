@@ -235,7 +235,7 @@ function decide(it, P, done) {
   }
   if (it.mode === "budget") {
     const a = P.alloc || {}; const units = Object.values(a).reduce((x, y) => x + y, 0); const cap = Math.floor(budgetInfo().for16 / BUDGET_UNIT);
-    return `<section class="stack-s">${budgetBar(units * BUDGET_UNIT)}<p class="q">${esc(u.label)} 쓸 수 있는 돈은 ${won(cap * BUDGET_UNIT)}입니다.</p>
+    return `<section class="stack-s">${budgetBar(units * BUDGET_UNIT)}<p class="q">${esc(u.label)} ${budgetInfo().used15 ? `전체 ${won(budgetInfo().total)} 중 앞 결정에 ${won(budgetInfo().used15)}을 써서, ` : ""}쓸 수 있는 돈은 ${won(cap * BUDGET_UNIT)}입니다.</p>
       <div class="alloc">${CHANNELS.map((c) => `<div class="al"><span>${esc(c.name)}</span><div class="stp"><button type="button" data-al="${c.k}" data-d="-1" ${dis || !a[c.k] ? "disabled" : ""} aria-label="${esc(c.name)} 줄이기">−</button><b>${won((a[c.k] || 0) * BUDGET_UNIT)}</b><button type="button" data-al="${c.k}" data-d="1" ${dis || units >= cap ? "disabled" : ""} aria-label="${esc(c.name)} 늘리기">+</button></div></div>`).join("")}</div></section>`;
   }
   if (it.mode === "vision") {
