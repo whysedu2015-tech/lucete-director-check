@@ -102,7 +102,7 @@ input:focus, textarea:focus { border-color: var(--gold); box-shadow: 0 0 0 3px v
 .letter h2 { margin-bottom: 4px; }
 .steps { display: grid; gap: 10px; }
 .steps div { display: flex; gap: 12px; align-items: flex-start; font-size: 14.5px; }
-.steps b { flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--navy); color: var(--on-navy); display: grid; place-items: center; font-size: 12px; margin-top: 2px; font-family: var(--font-display); }
+.steps > div > b { flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--navy); color: var(--on-navy); display: grid; place-items: center; font-size: 12px; margin-top: 2px; font-family: var(--font-display); }
 /* 막 · 안건함 */
 .act-head { padding: 8px 0 2px; }
 .slots { display: flex; align-items: center; gap: 7px; font-size: 13px; color: var(--ink-2); }
@@ -346,3 +346,4 @@ details[open] { display: grid; gap: 8px; }
   .pv { grid-template-columns: 1fr; }
   .stepper li { font-size: 11px; }
 }
+.steps span b { color: var(--navy-2); font-weight: 700; }
