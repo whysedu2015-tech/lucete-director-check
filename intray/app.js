@@ -10,6 +10,8 @@ const KN = Object.fromEntries(KPIS.map((k) => [k.k, k]));
 const RN = Object.fromEntries(REASONS.map((r) => [r.k, r]));
 const PN = Object.fromEntries(PRINCIPLES.map((p) => [p.k, p]));
 const POINTS = ["3월", "5월 말", "8월 말", "11월 말", "2월 말"];
+/* 받침에 맞는 조사: jo("학습관리", "이", "가") → "학습관리가" */
+const jo = (w, a, b) => { const c = String(w).trim().slice(-1).charCodeAt(0) - 0xac00; if (c < 0 || c > 11171) return w + b; const f = c % 28; if (a === "으로") return w + (f === 0 || f === 8 ? "로" : "으로"); return w + (f ? a : b); };
 const ASK = { own: "오너십", lead: "리더십", both: "오너십과 리더십" };
 const RM = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -168,7 +170,7 @@ function vAct() {
   const back = simulate(S.chosen, S.act, false).events.filter((e) => e.act === S.act);
   const done = list.every((it) => S.chosen[it.id] !== undefined);
   return `<div class="stack">
-    <div class="act-head stack-s"><p class="eyebrow">${esc(A.months)} · 이번 막은 ${esc(A.ask)}을 묻습니다</p><h2>${esc(A.name)}</h2><p class="lead">${esc(A.intro)}</p></div>
+    <div class="act-head stack-s"><p class="eyebrow">${esc(A.months)} · 이번 막은 ${esc(jo(A.ask, "을", "를"))} 묻습니다</p><h2>${esc(A.name)}</h2><p class="lead">${esc(A.intro)}</p></div>
     <details class="sheet theory" ${list.some((it) => S.chosen[it.id] !== undefined) ? "" : "open"}><summary><span class="eyebrow">이번 막의 이론</span><b>${esc(A.theory.title)}</b></summary>
       <div class="stack-s">${A.theory.lines.map((l) => `<p>${esc(l)}</p>`).join("")}<p class="muted">${esc(A.theory.src)}</p></div></details>
     ${back.length ? `<div class="sheet returns stack-s"><h3>지난 결정이 돌아왔습니다</h3>${back.map((e) => `<div class="ret"><p>${esc(e.msg)}</p><p class="why">이 결정 때문 · ${esc(e.why)} ${fxTags(e.fx)}</p></div>`).join("")}</div>` : ""}
@@ -270,15 +272,15 @@ function actStats(a) {
 }
 function actLine(a) {
   const st = actStats(a); const A = ACTS[a - 1];
-  if (st.avg >= 1.6) return `${A.ask}을 묻는 결정에서 근거를 세우고 책임 있게 움직였습니다. 이 감각을 캠퍼스의 기준으로 만들 차례입니다.`;
-  if (st.avg >= 1) return `${A.ask}을 묻는 결정의 절반은 근거가 분명했습니다. 놓친 결정에서 무엇이 원장님을 망설이게 했는지 살펴보세요.`;
-  return `이번 막은 ${A.ask}을 묻는 결정이 급한 일에 밀렸습니다. 원장님 탓이 아니라, 무엇이 막았는지 찾는 것이 먼저입니다.`;
+  if (st.avg >= 1.6) return `${jo(A.ask, "을", "를")} 묻는 결정에서 근거를 세우고 책임 있게 움직였습니다. 이 감각을 캠퍼스의 기준으로 만들 차례입니다.`;
+  if (st.avg >= 1) return `${jo(A.ask, "을", "를")} 묻는 결정의 절반은 근거가 분명했습니다. 놓친 결정에서 무엇이 원장님을 망설이게 했는지 살펴보세요.`;
+  return `이번 막은 ${jo(A.ask, "을", "를")} 묻는 결정이 급한 일에 밀렸습니다. 원장님 탓이 아니라, 무엇이 막았는지 찾는 것이 먼저입니다.`;
 }
 function vActEnd() {
   const A = ACTS[S.act - 1]; const r = simulate(S.chosen, S.act, false); const a = r.pts[S.act - 1], b = r.pts[S.act]; const st = actStats(S.act);
   return `<div class="stack">
     <button class="link" data-act="inbox">← ${esc(A.name)} 안건함으로 돌아가기</button>
-    <div class="act-head stack-s"><p class="eyebrow">${esc(A.months)} 마무리 · Try → Feedback → Adjust → Try again</p><h2>${esc(A.name)}이 지나갔습니다</h2></div>
+    <div class="act-head stack-s"><p class="eyebrow">${esc(A.months)} 마무리 · Try → Feedback → Adjust → Try again</p><h2>${esc(jo(A.name, "이", "가"))} 지나갔습니다</h2></div>
     <div class="sheet stack-s"><h3>이번 막의 변화</h3>${KPIS.map((k) => { const d = b[k.k] - a[k.k]; return `<div class="chg"><span>${esc(k.name)}</span><b class="${d > 0 ? "up" : d < 0 ? "dn" : ""}">${d > 0 ? "▲ 올랐습니다" : d < 0 ? "▼ 내려갔습니다" : "그대로입니다"}</b></div>`; }).join("")}</div>
     <div class="sheet stack-s"><p class="eyebrow">피드백 · ${esc(A.ask)}</p><div class="kinds"><span>근거 있는 결정 ${st.c[2]}</span><span>절반 ${st.c[1]}</span><span>놓침 ${st.c[0]}</span></div><p>${esc(actLine(S.act))}</p>
       <p class="muted">이론 다시 보기 · ${esc(A.theory.title)}</p></div>
@@ -338,12 +340,12 @@ function callLines() {
   const ha = hardestAct(); const r = S.actReason[ha]; const vis = S.detail[18] && S.detail[18].vision;
   const L = [`${who}, 안녕하세요. 루체테 본사 AI 컨설턴트입니다. ${i.campus}캠퍼스의 1년, 정말 수고 많으셨습니다.`];
   L.push(`처음에 원장님은 '${S.pledge.text || pc.p.name}'라고 쓰셨습니다.`);
-  if (pc.rank === 1) L.push(`실제로 한 해 동안 가장 크게 자란 것도 ${KN[pc.p.kpi].name}였습니다. 원칙과 결정이 같은 방향을 보고 있었습니다.`);
-  else if (pc.mine.d >= 0) L.push(`실제 결정에서 가장 크게 자란 것은 ${KN[pc.top.k].name}였고, 원칙으로 쓰신 ${KN[pc.p.kpi].name}는 그다음이었습니다. 원칙이 결정의 중심에 더 자주 서도록 해 보시면 좋겠습니다.`);
-  else L.push(`그런데 원칙으로 쓰신 ${KN[pc.p.kpi].name}는 한 해 동안 오히려 내려갔습니다. 말하는 원칙과 실제로 쓰는 원칙 사이의 이 간극은 실패가 아니라, 다음 해를 바꿀 가장 좋은 재료입니다.`);
+  if (pc.rank === 1) L.push(`실제로 한 해 동안 가장 크게 자란 것도 ${jo(KN[pc.p.kpi].name, "이었", "였")}습니다. 원칙과 결정이 같은 방향을 보고 있었습니다.`);
+  else if (pc.mine.d >= 0) L.push(`실제 결정에서 가장 크게 자란 것은 ${jo(KN[pc.top.k].name, "이었", "였")}고, 원칙으로 쓰신 ${jo(KN[pc.p.kpi].name, "은", "는")} 그다음이었습니다. 원칙이 결정의 중심에 더 자주 서도록 해 보시면 좋겠습니다.`);
+  else L.push(`그런데 원칙으로 쓰신 ${jo(KN[pc.p.kpi].name, "은", "는")} 한 해 동안 오히려 내려갔습니다. 말하는 원칙과 실제로 쓰는 원칙 사이의 이 간극은 실패가 아니라, 다음 해를 바꿀 가장 좋은 재료입니다.`);
   if (best) L.push(`가장 빛난 결정은 ${ACTS[best.act - 1].name}의 '${best.title}'였습니다. ${best.opts[S.chosen[best.id]].note}`);
   L.push(`이번 1년의 원장님은 '${pf.name}'에 가깝습니다. ${pf.desc}`);
-  L.push(`가장 어려웠던 때는 ${ACTS[ha - 1].name}였습니다.${r ? ` 원장님이 고른 이유는 '${RN[r].name}'였지요. 본사는 ${RN[r].need}로 돕겠습니다.` : ""}`);
+  L.push(`가장 어려웠던 때는 ${jo(ACTS[ha - 1].name, "이었", "였")}습니다.${r ? ` 원장님이 고른 이유는 '${RN[r].name}'였지요. 본사는 ${jo(RN[r].need, "으로", "로")} 돕겠습니다.` : ""}`);
   if (vis) L.push(`내년 비전, '${vis}'. 이 문장을 선생님들과 함께 지켜 가시길 응원합니다.`);
   L.push(`바로 실행할 목록을 화면에 보내 드렸습니다. 메일로도 받아 보실 수 있습니다. 다음 방문 때 뵙겠습니다. 고맙습니다.`);
   return L;
