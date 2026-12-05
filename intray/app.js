@@ -111,7 +111,7 @@ function vStart() {
   const i = S.info; const has = hasRecord(); const finished = ["result", "call"].includes(resumeStep);
   const seg = (name, list, cur) => `<div class="seg">${list.map((x) => `<button type="button" class="pill ${cur === x.k ? "on" : ""}" data-set="${name}" data-v="${esc(x.k)}">${esc(x.name)}${x.hint ? `<small>${esc(x.hint)}</small>` : ""}</button>`).join("")}</div>`;
   return `<div class="stack">
-    <div class="hero stack-s"><p class="eyebrow">LUCETE · 원장 경영자 과정</p><h1>원장실의 1년</h1>
+    <div class="hero stack-s"><p class="eyebrow">LUCETE · 원장 리더십 워크숍</p><h1>대표의 무게,<br>함께 드는 루체테</h1><p class="subt">In-Tray Exercise · 원장실의 1년</p>
       <p class="lead">3월부터 다음 해 2월까지, 학습·학부모·선생님·자금과 홍보에 관한 결정 ${ITEMS.length}개를 캠퍼스의 경영자로서 내립니다. 결정마다 경영 이론과 다른 원장님의 경험을 먼저 드립니다. 중간에 나가도 이 기기에서 이어서 할 수 있습니다.</p></div>
     <div class="greet"><div><img class="ph" src="director.jpg" alt="이선희 총괄이사" width="120" height="120"><p class="who"><b>이선희</b>루체테어학원 총괄이사</p></div>
       <div class="say"><p>원장님, 안녕하세요.</p><p>루체테어학원 총괄이사 이선희입니다. 바쁘신 중에 이 시간을 내 주셔서 고맙습니다. 저는 원장님의 성공을 진심으로 바랍니다.</p><p>학원을 오래 하다 보면 익숙함에 기대어 매너리즘에 빠지기 쉽고, 경험이 아직 많지 않으면 무엇부터 해야 할지 막막할 때가 있습니다. 누구에게나 오는 순간입니다.</p><p>오늘은 원장님을 한 캠퍼스의 경영자로 모시고, 1년 동안의 결정을 함께 내려 보려 합니다. 정답도 점수도 없습니다. 원장님이 쌓아 오신 경험을 경영의 눈으로 다시 보는 시간이 되기를 바랍니다. 필요한 것은 본사에 편하게 말씀해 주세요.</p><p>우리 학원이 지역 1타 학원이 될 때까지, 본사가 곁에서 함께 실행하겠습니다.</p><p class="sign">이선희 드림</p></div></div>

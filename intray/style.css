@@ -347,3 +347,5 @@ details[open] { display: grid; gap: 8px; }
   .stepper li { font-size: 11px; }
 }
 .steps span b { color: var(--navy-2); font-weight: 700; }
+
+.hero > .subt { font-size: 15px; font-weight: 700; color: var(--navy-2); margin-top: -4px; }
